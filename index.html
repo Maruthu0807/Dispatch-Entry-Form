@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JayKay Plastics — Dispatch System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+ 
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2230;
+  --border: rgba(255,255,255,0.07);
+  --accent: #f97316;
+  --accent2: #fb923c;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --success: #3fb950;
+  --danger: #f85149;
+  --info: #58a6ff;
+  --radius: 12px;
+}
+ 
+* { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+ 
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+ 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+ 
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  color: white;
+  letter-spacing: -1px;
+}
+ 
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+ 
+.logo-text span { color: var(--accent); }
+ 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+ 
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(63,185,80,0.1);
+  border: 1px solid rgba(63,185,80,0.3);
+  color: var(--success);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+ 
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse 2s infinite;
+}
+ 
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+ 
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 20px 30px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+ 
+.tab-btn {
+  padding: 10px 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 8px 8px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+  position: relative;
+  bottom: -1px;
+}
+ 
+.tab-btn:hover { color: var(--text); background: var(--surface2); }
+ 
+.tab-btn.active {
+  background: var(--surface2);
+  color: var(--accent);
+  border-color: var(--accent);
+  border-bottom-color: var(--surface2);
+}
+ 
+.tab-btn .tab-icon { font-size: 16px; }
+ 
+.count-badge {
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+ 
+/* MAIN */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 30px 40px;
+}
+ 
+.tab-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--accent);
+  border-radius: 0 12px 12px 12px;
+  padding: 30px;
+  display: none;
+  animation: fadeSlide 0.25s ease;
+}
+ 
+.tab-panel.active { display: block; }
+ 
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+/* SECTION TITLE */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+ 
+.section-title::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 22px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+ 
+/* FORM GRID */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+ 
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+ 
+.form-group.full { grid-column: 1 / -1; }
+ 
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+ 
+input, select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  width: 100%;
+}
+ 
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
+}
+ 
+input::placeholder { color: var(--muted); }
+select option { background: var(--surface); }
+ 
+/* DIVIDER */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+ 
+/* PRODUCT ROWS */
+#rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+ 
+.product-row {
+  display: grid;
+  grid-template-columns: 1fr 180px 50px;
+  gap: 10px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  transition: border-color 0.2s;
+  animation: rowIn 0.2s ease;
+}
+ 
+@keyframes rowIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+ 
+.product-row:hover { border-color: rgba(249,115,22,0.3); }
+ 
+.product-row input, .product-row select {
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  box-shadow: none;
+}
+ 
+.product-row input:focus, .product-row select:focus {
+  border: none;
+  box-shadow: none;
+}
+ 
+.row-num {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 0 6px;
+}
+ 
+.remove-btn {
+  width: 32px; height: 32px;
+  background: rgba(248,81,73,0.1);
+  border: 1px solid rgba(248,81,73,0.2);
+  color: var(--danger);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+ 
+.remove-btn:hover {
+  background: rgba(248,81,73,0.2);
+  border-color: var(--danger);
+}
+ 
+/* TOTAL BAR */
+.total-bar {
+  background: rgba(249,115,22,0.08);
+  border: 1px solid rgba(249,115,22,0.2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+ 
+.total-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.total-value { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--accent); }
+ 
+/* BUTTONS */
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+ 
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  width: 100%;
+  justify-content: center;
+  font-size: 15px;
+  padding: 14px;
+  letter-spacing: 0.3px;
+}
+ 
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(249,115,22,0.3); }
+ 
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+ 
+.btn-ghost {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  width: 100%;
+  justify-content: center;
+  padding: 10px;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: rgba(249,115,22,0.05); }
+ 
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+ 
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+ 
+.stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+.stat-card.accent { border-color: rgba(249,115,22,0.3); }
+.stat-card.accent .stat-value { color: var(--accent); }
+ 
+/* FILTERS */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+ 
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+ 
+.search-box input {
+  padding-left: 38px;
+}
+ 
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+}
+ 
+/* TABLE */
+.table-wrapper {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+ 
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+ 
+thead tr {
+  background: var(--surface);
+}
+ 
+th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+ 
+td {
+  padding: 12px 16px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+ 
+tbody tr {
+  transition: background 0.15s;
+}
+ 
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+ 
+.invoice-tag {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--info);
+}
+ 
+.customer-name { font-weight: 500; }
+ 
+.vehicle-tag {
+  background: rgba(88,166,255,0.1);
+  border: 1px solid rgba(88,166,255,0.2);
+  color: var(--info);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+ 
+.materials-cell {
+  font-size: 12px;
+  line-height: 1.8;
+  max-width: 180px;
+}
+ 
+.material-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+ 
+.material-name { color: var(--muted); }
+.material-qty {
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255,255,255,0.05);
+  padding: 0 6px;
+  border-radius: 3px;
+}
+ 
+.qty-badge {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--accent);
+}
+ 
+.date-cell { font-size: 12px; }
+.date-main { font-weight: 600; margin-bottom: 2px; }
+.date-time { color: var(--muted); font-size: 11px; }
+ 
+.action-btns { display: flex; gap: 6px; }
+ 
+.btn-print {
+  padding: 6px 12px;
+  background: rgba(88,166,255,0.1);
+  border: 1px solid rgba(88,166,255,0.2);
+  color: var(--info);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.btn-print:hover { background: rgba(88,166,255,0.2); }
+ 
+.btn-del {
+  padding: 6px 12px;
+  background: rgba(248,81,73,0.1);
+  border: 1px solid rgba(248,81,73,0.2);
+  color: var(--danger);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.btn-del:hover { background: rgba(248,81,73,0.2); }
+ 
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+ 
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; }
+ 
+/* PDF button row */
+.report-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  align-items: center;
+}
+ 
+.report-row input[type="month"] {
+  max-width: 180px;
+}
+ 
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--success);
+  color: white;
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  z-index: 999;
+  pointer-events: none;
+}
+ 
+.toast.show { opacity: 1; transform: translateY(0); }
+ 
+/* PRINT SLIP */
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea { position: fixed; top: 0; left: 0; width: 100%; }
+}
+ 
+#printArea { display: none; }
+ 
+@media (max-width: 700px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .product-row { grid-template-columns: 1fr 120px 42px; }
+  .nav-tabs { padding: 16px 16px 0; }
+  .main { padding: 0 16px 40px; }
+  th, td { padding: 10px 10px; }
+}
+</style>
+</head>
+<body>
+ 
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">JK</div>
+    <div class="logo-text">JayKay <span>Plastics</span></div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div> Live</div>
+  </div>
+</div>
+ 
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('entry')">
+    <span class="tab-icon">📋</span> Dispatch Entry
+  </button>
+  <button class="tab-btn" onclick="switchTab('list')" id="listTabBtn">
+    <span class="tab-icon">📦</span> Dispatch List
+    <span class="count-badge" id="countBadge">0</span>
+  </button>
+</div>
+ 
+<div class="main">
+ 
+  <!-- ENTRY PANEL -->
+  <div class="tab-panel active" id="panel-entry">
+    <div class="section-title">New Dispatch Entry</div>
+ 
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="date">
+      </div>
+      <div class="form-group">
+        <label>Invoice Number</label>
+        <input type="text" id="invoice" placeholder="e.g. INV-2024-001">
+      </div>
+      <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="customer" placeholder="Customer / Party name">
+      </div>
+      <div class="form-group">
+        <label>Vehicle Number</label>
+        <input type="text" id="vehicle" placeholder="e.g. TN 01 AB 1234">
+      </div>
+    </div>
+ 
+    <hr class="divider">
+    <div class="section-title" style="font-size:16px; margin-bottom:16px;">Products</div>
+ 
+    <div id="rows"></div>
+ 
+    <button class="btn btn-ghost" onclick="addRow()">➕ Add Product Row</button>
+ 
+    <div class="total-bar" style="margin-top:16px;">
+      <div>
+        <div class="total-label">Total Quantity</div>
+      </div>
+      <div class="total-value" id="totalQty">0 <span style="font-size:13px;color:var(--muted);font-weight:400">pieces</span></div>
+    </div>
+ 
+    <button class="btn btn-primary" onclick="addDispatch()">
+      ✅ Submit Dispatch
+    </button>
+  </div>
+ 
+  <!-- LIST PANEL -->
+  <div class="tab-panel" id="panel-list">
+    <div class="section-title">Dispatch Records</div>
+ 
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card accent">
+        <div class="stat-label">Total Dispatches</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Dispatches</div>
+        <div class="stat-value" id="statToday">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Pieces (All)</div>
+        <div class="stat-value" id="statPieces">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Customers</div>
+        <div class="stat-value" id="statCustomers">0</div>
+      </div>
+    </div>
+ 
+    <!-- Filters -->
+    <div class="filters">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search invoice, customer, vehicle..." oninput="renderTable()">
+      </div>
+      <input type="date" id="filterDate" onchange="renderTable()" style="width:160px;" title="Filter by date">
+      <button class="btn btn-secondary small-btn" onclick="clearFilters()">Clear</button>
+    </div>
+ 
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date & Time</th>
+            <th>Invoice</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Materials</th>
+            <th>Total Qty</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+ 
+    <!-- PDF Export -->
+    <div class="report-row">
+      <input type="month" id="month" style="max-width:180px;">
+      <button class="btn btn-secondary small-btn" onclick="downloadPDF()">📄 Download Monthly PDF</button>
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+ 
+<!-- Print Area -->
+<div id="printArea"></div>
+ 
+<script>
+// ─── PRODUCTS ──────────────────────────────────────────────────────────────
+const products = [
+  "SH100","S100","GLASS 250 WITH LID","GLASS 300 WITH LID",
+  "S200","S250","S300","S500G","S500","F300","F500","S1000",
+  "W750","W1000","W1200","W1500","W2000","W2500",
+  "B500","B650","B750","B1000",
+  "SB250","SB500","SB1000",
+  "2CP","T4500","R250","R500",
+  "B-lid","Sb250 lid","Sb500 lid","SB1000 lid"
+];
+ 
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let data = JSON.parse(localStorage.getItem("dispatchV3")) || [];
+ 
+// ─── INIT ──────────────────────────────────────────────────────────────────
+(function init(){
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth()+1).padStart(2,'0');
+  const dd = String(now.getDate()).padStart(2,'0');
+ 
+  document.getElementById("date").value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById("month").value = `${yyyy}-${mm}`;
+  document.getElementById("filterDate").value = "";
+ 
+  addRow();
+  updateBadge();
+  renderStats();
+})();
+ 
+// ─── TAB SWITCH ────────────────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+ 
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+ 
+  if(tab === 'list'){
+    renderTable();
+    renderStats();
+  }
+}
+ 
+// ─── ADD PRODUCT ROW ───────────────────────────────────────────────────────
+function addRow(){
+  const container = document.getElementById("rows");
+  const idx = container.children.length + 1;
+ 
+  const div = document.createElement("div");
+  div.className = "product-row";
+ 
+  const options = products.map(p => `<option value="${p}">${p}</option>`).join("");
+ 
+  div.innerHTML = `
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="row-num">${idx}</span>
+      <select style="flex:1;">${options}</select>
+    </div>
+    <input type="number" min="0" placeholder="Quantity" oninput="updateTotal()">
+    <button class="remove-btn" onclick="this.closest('.product-row').remove(); updateTotal(); renumberRows();" title="Remove">✕</button>
+  `;
+ 
+  container.appendChild(div);
+}
+ 
+function renumberRows(){
+  document.querySelectorAll(".row-num").forEach((el, i) => {
+    el.textContent = i + 1;
+  });
+}
+ 
+// ─── UPDATE TOTAL ──────────────────────────────────────────────────────────
+function updateTotal(){
+  let total = 0;
+  document.querySelectorAll(".product-row input[type='number']").forEach(q => {
+    total += parseInt(q.value) || 0;
+  });
+  document.getElementById("totalQty").innerHTML = `${total} <span style="font-size:13px;color:var(--muted);font-weight:400">pieces</span>`;
+}
+ 
+// ─── GET MATERIALS ─────────────────────────────────────────────────────────
+function getMaterials(){
+  let items = [];
+  let total = 0;
+ 
+  document.querySelectorAll(".product-row").forEach(row => {
+    const product = row.querySelector("select").value;
+    const qty = parseInt(row.querySelector("input[type='number']").value) || 0;
+    if(qty > 0){
+      items.push({ product, qty });
+      total += qty;
+    }
+  });
+ 
+  return { items, total };
+}
+ 
+// ─── VALIDATE ──────────────────────────────────────────────────────────────
+function validate(){
+  const fields = [
+    { id: "invoice", label: "Invoice Number" },
+    { id: "customer", label: "Customer Name" },
+    { id: "vehicle", label: "Vehicle Number" }
+  ];
+ 
+  for(let f of fields){
+    if(!document.getElementById(f.id).value.trim()){
+      showToast(`⚠️ Please enter ${f.label}`, "warn");
+      document.getElementById(f.id).focus();
+      return false;
+    }
+  }
+ 
+  const { items } = getMaterials();
+  if(items.length === 0){
+    showToast("⚠️ Add at least one product with quantity", "warn");
+    return false;
+  }
+ 
+  // Duplicate invoice check
+  const inv = document.getElementById("invoice").value.trim().toUpperCase();
+  const dup = data.find(d => d.invoice.toUpperCase() === inv);
+  if(dup){
+    if(!confirm(`Invoice "${inv}" already exists. Add anyway?`)) return false;
+  }
+ 
+  return true;
+}
+ 
+// ─── ADD DISPATCH ──────────────────────────────────────────────────────────
+function addDispatch(){
+  if(!validate()) return;
+ 
+  const { items, total } = getMaterials();
+ 
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById("date").value,
+    time: new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:true}),
+    invoice: document.getElementById("invoice").value.trim(),
+    customer: document.getElementById("customer").value.trim(),
+    vehicle: document.getElementById("vehicle").value.trim().toUpperCase(),
+    items,
+    total
+  };
+ 
+  data.push(entry);
+  save();
+  resetForm();
+  showToast("✅ Dispatch added successfully!");
+  updateBadge();
+}
+ 
+// ─── SAVE ──────────────────────────────────────────────────────────────────
+function save(){
+  localStorage.setItem("dispatchV3", JSON.stringify(data));
+}
+ 
+// ─── RESET FORM ────────────────────────────────────────────────────────────
+function resetForm(){
+  document.getElementById("invoice").value = "";
+  document.getElementById("customer").value = "";
+  document.getElementById("vehicle").value = "";
+  document.getElementById("rows").innerHTML = "";
+  addRow();
+  updateTotal();
+}
+ 
+// ─── FORMAT DATE ───────────────────────────────────────────────────────────
+function fmtDate(str){
+  const [y,m,d] = str.split("-");
+  return `${d}-${m}-${y}`;
+}
+ 
+// ─── UPDATE BADGE ──────────────────────────────────────────────────────────
+function updateBadge(){
+  document.getElementById("countBadge").textContent = data.length;
+}
+ 
+// ─── STATS ─────────────────────────────────────────────────────────────────
+function renderStats(){
+  const todayStr = new Date().toISOString().split("T")[0];
+  const todayCount = data.filter(d => d.date === todayStr).length;
+  const totalPieces = data.reduce((sum, d) => sum + (d.total||0), 0);
+  const uniqueCustomers = new Set(data.map(d => d.customer.toLowerCase())).size;
+ 
+  document.getElementById("statTotal").textContent = data.length;
+  document.getElementById("statToday").textContent = todayCount;
+  document.getElementById("statPieces").textContent = totalPieces.toLocaleString();
+  document.getElementById("statCustomers").textContent = uniqueCustomers;
+}
+ 
+// ─── RENDER TABLE ──────────────────────────────────────────────────────────
+function renderTable(){
+  const search = (document.getElementById("searchInput").value || "").toLowerCase();
+  const filterDate = document.getElementById("filterDate").value;
+ 
+  let filtered = data.filter(d => {
+    const matchSearch = !search ||
+      d.invoice.toLowerCase().includes(search) ||
+      d.customer.toLowerCase().includes(search) ||
+      d.vehicle.toLowerCase().includes(search);
+ 
+    const matchDate = !filterDate || d.date === filterDate;
+    return matchSearch && matchDate;
+  });
+ 
+  const tbody = document.getElementById("tableBody");
+ 
+  if(filtered.length === 0){
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div class="empty-text">No dispatch records found</div>
+          </div>
+        </td>
+      </tr>`;
+    return;
+  }
+ 
+  // Show newest first
+  const reversed = [...filtered].reverse();
+ 
+  tbody.innerHTML = reversed.map((d, i) => {
+    const materialLines = (d.items || []).map(it =>
+      `<div class="material-line">
+        <span class="material-name">${it.product}</span>
+        <span class="material-qty">${it.qty}</span>
+      </div>`
+    ).join("");
+ 
+    const realIndex = data.indexOf(d);
+ 
+    return `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${filtered.length - i}</td>
+      <td class="date-cell">
+        <div class="date-main">${fmtDate(d.date)}</div>
+        <div class="date-time">${d.time || ""}</div>
+      </td>
+      <td><span class="invoice-tag">${d.invoice}</span></td>
+      <td><span class="customer-name">${d.customer}</span></td>
+      <td><span class="vehicle-tag">${d.vehicle}</span></td>
+      <td class="materials-cell">${materialLines}</td>
+      <td><span class="qty-badge">${d.total}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-print" onclick="printSlip(${realIndex})">🖨️ Print</button>
+          <button class="btn-del" onclick="delRecord(${realIndex})">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+ 
+// ─── DELETE ────────────────────────────────────────────────────────────────
+function delRecord(i){
+  if(!confirm(`Delete dispatch "${data[i].invoice}" for ${data[i].customer}?`)) return;
+  data.splice(i, 1);
+  save();
+  renderTable();
+  renderStats();
+  updateBadge();
+  showToast("🗑️ Record deleted", "warn");
+}
+ 
+// ─── CLEAR FILTERS ─────────────────────────────────────────────────────────
+function clearFilters(){
+  document.getElementById("searchInput").value = "";
+  document.getElementById("filterDate").value = "";
+  renderTable();
+}
+ 
+// ─── PRINT SLIP ────────────────────────────────────────────────────────────
+function printSlip(i){
+  const d = data[i];
+  const materialRows = (d.items || []).map(it =>
+    `<tr><td>${it.product}</td><td style="text-align:right;">${it.qty}</td></tr>`
+  ).join("");
+ 
+  const win = window.open("", "_blank", "width=400,height=600");
+  win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Dispatch Slip</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 20px; font-size: 13px; }
+        h2 { text-align:center; margin-bottom:4px; font-size:18px; }
+        .sub { text-align:center; color:#666; margin-bottom:16px; font-size:12px; }
+        .info { margin-bottom:14px; }
+        .info td { padding:3px 8px 3px 0; }
+        .info td:first-child { color:#555; font-weight:bold; width:110px; }
+        table.products { width:100%; border-collapse:collapse; margin-top:12px; }
+        table.products th, table.products td { border:1px solid #ddd; padding:6px 10px; }
+        table.products th { background:#f0f0f0; }
+        .total-row td { font-weight:bold; background:#f8f8f8; }
+        .footer { margin-top:20px; text-align:center; font-size:11px; color:#888; }
+        .divider { border-top:2px dashed #ccc; margin:12px 0; }
+      </style>
+    </head>
+    <body>
+      <h2>JayKay Plastics</h2>
+      <div class="sub">Dispatch Slip</div>
+      <div class="divider"></div>
+      <table class="info">
+        <tr><td>Invoice No:</td><td><b>${d.invoice}</b></td></tr>
+        <tr><td>Date:</td><td>${fmtDate(d.date)}</td></tr>
+        <tr><td>Time:</td><td>${d.time || "-"}</td></tr>
+        <tr><td>Customer:</td><td>${d.customer}</td></tr>
+        <tr><td>Vehicle No:</td><td>${d.vehicle}</td></tr>
+      </table>
+      <div class="divider"></div>
+      <table class="products">
+        <thead><tr><th>Product</th><th>Qty</th></tr></thead>
+        <tbody>
+          ${materialRows}
+          <tr class="total-row"><td>TOTAL</td><td style="text-align:right;">${d.total}</td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div class="footer">
+        Printed on ${new Date().toLocaleString('en-IN')}<br>
+        JayKay Plastics — Dispatch Management System
+      </div>
+      <script>setTimeout(()=>window.print(),400);<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+ 
+// ─── PDF REPORT ────────────────────────────────────────────────────────────
+function downloadPDF(){
+  const month = document.getElementById("month").value;
+  if(!month){ showToast("⚠️ Select a month", "warn"); return; }
+ 
+  const filtered = data.filter(d => d.date && d.date.startsWith(month));
+ 
+  if(filtered.length === 0){
+    showToast("No records for selected month", "warn");
+    return;
+  }
+ 
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+ 
+  const [yyyy, mm] = month.split("-");
+  const monthName = new Date(yyyy, mm-1).toLocaleString('default', { month:'long', year:'numeric' });
+ 
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(16);
+  doc.text("JayKay Plastics — Monthly Dispatch Report", 14, 16);
+ 
+  doc.setFontSize(11);
+  doc.setFont("helvetica","normal");
+  doc.text(`Period: ${monthName}`, 14, 24);
+  doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}`, 14, 30);
+  doc.text(`Total Records: ${filtered.length}`, 14, 36);
+ 
+  doc.line(14, 40, 196, 40);
+ 
+  let y = 48;
+ 
+  filtered.forEach((d, i) => {
+    if(y > 260){ doc.addPage(); y = 20; }
+ 
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.text(`${i+1}. ${fmtDate(d.date)}  |  ${d.invoice}  |  ${d.customer}  |  ${d.vehicle}`, 14, y);
+    y += 6;
+ 
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+ 
+    (d.items || []).forEach(it => {
+      doc.text(`   • ${it.product}: ${it.qty} pcs`, 14, y);
+      y += 5;
+    });
+ 
+    doc.setFont("helvetica","bold");
+    doc.text(`   Total: ${d.total} pcs`, 14, y);
+    y += 8;
+ 
+    doc.line(14, y-2, 196, y-2);
+    y += 4;
+  });
+ 
+  doc.save(`JayKay_Dispatch_${month}.pdf`);
+  showToast("📄 PDF downloaded!");
+}
+ 
+// ─── TOAST ─────────────────────────────────────────────────────────────────
+function showToast(msg, type="success"){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.background = type === "warn" ? "var(--accent)" : "var(--success)";
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+ 
+</script>
+</body>
+</html>
