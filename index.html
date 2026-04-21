@@ -671,7 +671,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         <div class="stat-value" id="statToday">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Pieces (All)</div>
+        <div class="stat-label">Total Units (All)</div>
         <div class="stat-value" id="statPieces">0</div>
       </div>
       <div class="stat-card">
@@ -1104,12 +1104,12 @@ function downloadPDF(){
     doc.setFontSize(9);
  
     (d.items || []).forEach(it => {
-      doc.text(`   • ${it.product}: ${it.qty} pcs`, 14, y);
+      doc.text(`   • ${it.product}: ${it.qty} units`, 14, y);
       y += 5;
     });
  
     doc.setFont("helvetica","bold");
-    doc.text(`   Total: ${d.total} pcs`, 14, y);
+    doc.text(`   Total: ${d.total} units`, 14, y);
     y += 8;
  
     doc.line(14, y-2, 196, y-2);
